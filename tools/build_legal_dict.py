@@ -434,9 +434,9 @@ def main() -> int:
             "max_word_chars": MAX_WORD_CHARS,
             "anchors": len(LEGAL_ANCHORS),
             "provenance": {
-                "core": len(core_rows),
-                "extra": len(extra_rows),
-                "thuocl:law": len(thuocl_rows.keys() & kept.keys()),
+                "core": sum(1 for _, (_, _, origin, _) in kept.items() if origin == "core"),
+                "extra": sum(1 for _, (_, _, origin, _) in kept.items() if origin == "extra"),
+                "thuocl:law": sum(1 for _, (_, _, origin, _) in kept.items() if origin == "thuocl:law"),
             },
         },
         "scoring": {
