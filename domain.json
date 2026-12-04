@@ -1,0 +1,37 @@
+{
+  "schema": "nexaloid.domain.config.v1",
+  "name": "nexaloid-legal",
+  "domain": "legal",
+  "output_dir": "releases",
+  "bmes_dir": "../NexaloidBMES",
+  "compat": {
+    "core": ">=1.0.7,<2",
+    "plugin_abi": 2,
+    "artifact_format": "nxbmes.v3"
+  },
+  "dict": {
+    "path": "data/releases/domain_dicts/legal.tsv",
+    "build": [
+      "python",
+      "tools/build_legal_dict.py"
+    ],
+    "gate": [
+      "python",
+      "tools/check_legal_release.py",
+      "--nexaloid-dir",
+      "{core}"
+    ]
+  },
+  "entity": {
+    "model": "data/tasks/entity_legal/entity_legal_perceptron.json",
+    "cases": "data/tasks/entity_legal/holdout_frozen.jsonl",
+    "manifest": "data/tasks/entity_legal/manifest.json",
+    "min_margin": 90,
+    "min_decoder_f1": 0.78,
+    "min_decoder_precision": 0.82,
+    "min_runtime_precision": 0.9,
+    "min_runtime_f1": 0.62
+  },
+  "licenses": "THUOCL_law: MIT\n\u653f\u5e9c\u516c\u5f00\u6cd5\u5f8b\u6cd5\u89c4\u539f\u6587: \u4e0d\u9002\u7528\u8457\u4f5c\u6743\u6cd5\uff0c\u53ef\u5f15\u7528\n\u672c\u4ed3\u5e93\u81ea\u6709\u590d\u6838\u8bcd\u8868: Apache-2.0\n",
+  "core_dir": "../Nexaloid"
+}

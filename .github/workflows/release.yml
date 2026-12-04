@@ -1,0 +1,42 @@
+name: Release Audit
+
+# 发版在本地执行（tools/publish.py），因为构建依赖本地词典源与核心检出。
+# 本工作流只做发布后审计：下载 GitHub Release 资产，对照 SHA256SUMS 与仓库内 release.json 校验。
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Release date, for example 2026.12.10
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_DATE: ${{ inputs.date }}
+        run: |
+          set -euo pipefail
+          TAG="v${RELEASE_DATE}"
+          gh release view "$TAG" >/dev/null
+          mkdir -p dist
+          gh release download "$TAG" --dir dist
+
+      - name: Verify checksums and manifest
+        env:
+          RELEASE_DATE: ${{ inputs.date }}
+        run: python tools/audit_release.py --release-dir dist --date "$RELEASE_DATE"

@@ -1,0 +1,12 @@
+# word	reason	note
+# Explicit vetoes: the seed word list offers these, review rejected them. Keep this file
+# short and justified; a term belongs here when it is a sentence fragment, a proper name,
+# or a phrase that over-merges ordinary prose.
+委托辩护人	phrase_not_term	有权委托辩护人 应切成 有权/委托/辩护人
+约定违约金	phrase_not_term	约定违约金 应切成 约定/违约金
+委托辩护	phrase_not_term	委托辩护人 会切成 委托辩护/人；去掉后是 委托/辩护人
+从民事法律行为	dropped	不是规范术语，规范表述是“从行为”之类
+商标权使用权	dropped	“商标权”加“使用权”的拼接，不是独立术语
+大陆法系刑法	compositional_duplicate	“大陆法系”加“刑法”的组合，逐词切分本身是对的
+新合伙企业法	compositional_duplicate	“新”加“合伙企业法”，“新”是修饰语
+最高人民法院研究室	proper_name	机构名，不是词汇
