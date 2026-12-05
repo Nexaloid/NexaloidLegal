@@ -1,103 +1,126 @@
 # NexaloidLegal
 
-Nexaloid 的法律领域仓库：法律词典、法律语料回归、以及（后续）法律实体模型与领域发行包。
-通用能力留在 `Nexaloid` / `NexaloidData` / `NexaloidBMES`；这里只放法律专属的数据、工具和产物。
+Legal-domain vocabulary for [Nexaloid](https://github.com/Nexaloid/Nexaloid): 2,479 Chinese legal
+terms with runtime scores, the reviewed tables they come from, and the gate that refuses a release
+it cannot verify.
 
-## 为什么选法律
+Nexaloid segments Chinese text with a general-purpose dictionary. Legal text needs more. Terms such
+as `诉讼时效`, `取保候审`, `善意取得` and `不正当竞争` either do not exist in the base dictionary or
+lose the shortest-path decision to a plausible split. This repository keeps those terms, gives them
+scores that make the tokenizer prefer them, and proves per term that they survive.
 
-三条筛选标准里我们先看许可证，因为金融词典就是卡在来源许可上：
+## What is here
 
-| 维度 | 法律域的情况 |
+| Path | Contents |
 |---|---|
-| 许可证 | 法规、判决等具有立法/行政/司法性质的文件不受著作权保护；种子词表 THUOCL_law 是 MIT |
-| 术语密度 | 大量不可拆分的术语（`诉讼时效`、`取保候审`、`善意取得`、`不正当竞争`） |
-| 本体结构 | 槽位明确：主体、行为、标的、金额、期限、法条编号——“精度优先”的实体模型能落地 |
-| 可度量 | 逐词整段命中 + 固定语料切分，可以写成门禁 |
+| `data/releases/domain_dicts/legal.tsv` | the dictionary: `word`, `score`, `pos` — 2,479 terms |
+| `data/reviewed/` | the tables a reviewer owns: core terms, stop list, score floors, term baseline |
+| `data/regression/legal_cases.tsv` | 16 real legal sentences pinned to their expected segmentation |
+| `tools/` | dictionary build, release gate, bundle packaging |
+| `domainkit/` | vendored domain release/validation tooling |
 
-## 当前状态（里程碑）
+## Use it
 
-| 里程碑 | 状态 |
-|---|---|
-| 词典首版：种子词表筛选 + 人工复核 + 发布门禁 | **已完成**，2,509 词 |
-| 领域发行包 `releases/<日期>/` | 未开始，依赖实体产物 |
-| 法律实体模型（条号/金额/期限/主体） | 未开始，需要标注集 |
+Load the dictionary next to the base one:
 
-发行包和实体模型没做，是因为它们需要一批真实标注；在没有标注之前先做词典和门禁，
-避免把“包能构建出来”当成“域能用了”。
+```python
+from nexaloid import Tokenizer
 
-## 词典是怎么来的
+tokenizer = Tokenizer()
+tokenizer.load_userdict("data/releases/domain_dicts/legal.tsv")
 
-```text
-THUOCL_law (MIT, 9,895 行)
-  -> 质量过滤：长度 2–12、无空格/URL/纯数字、非机构名
-  -> 领域过滤：必须含法律锚词，或是法规标题（条例/细则/办法/规定…）
-  -> 形态过滤：剔除书名（研究/手册/汇编…）、机构名、律所名、地方性法规、句子片段
-  -> 冗余过滤：基础词典已经能切的词不收（它们不产生增量）
-  -> 组合过滤：`产权登记证` 这类“已知词 + 单字后缀”不收
-  -> 人工复核表补核心词汇与分数
-  -> data/releases/domain_dicts/legal.tsv
+text = "人民法院依法查封、扣押被执行人财产。"
+print(" ".join(token.text for token in tokenizer.tokenize(text)))
+# 人民法院 依法 查封 、 扣押 被执行人 财产 。
 ```
 
-`data/reviewed/` 下的四张表是人工意见的唯一入口：
+Scores are log frequencies normalised inside the domain, so the file behaves as one coherent
+dictionary rather than a pile of unrelated overrides. The format is the same three-column TSV the
+core accepts everywhere else, with a commented header; the core also loads a dedicated domain trie
+through `NxConfig.domain_dict_path`.
 
-| 文件 | 作用 |
+## What makes a term eligible
+
+A term has to earn its place, in this order:
+
+1. **Quality** — 2 to 12 characters, no spaces, no URLs, no bare numbers, not an organisation name.
+2. **Domain** — it carries a legal anchor (`合同`, `诉讼`, `担保`, `取保`, …) or it is a statute
+   title (`条例`, `细则`, `办法`, `规定`).
+3. **Shape** — paper titles (`…研究`, `…手册`), institutions, law firms, local statutes and sentence
+   fragments are rejected: they are topics *about* law, not words *in* law.
+4. **Increment** — a term the base dictionary already segments contributes nothing and is dropped.
+5. **Composition** — `产权登记证` next to `产权登记` is the same word plus one character, so the
+   longer form goes.
+
+Of 9,895 seed candidates, 2,340 survive these rules and 7,538 are rejected with a recorded reason.
+A further 139 core terms are curated by hand, which is where the dictionary gets vocabulary the
+seed list never had.
+
+## The release gate
+
+Four assertions, all of which must hold before a release:
+
+| Assertion | Why |
 |---|---|
-| `legal_core_terms.tsv` | 核心法律词表，分数是绝对值，允许覆盖基础词典 |
-| `legal_extra_terms.tsv` | 从真实语料挖掘后复核补充（可选，当前为空） |
-| `legal_term_stoplist.tsv` | 逐词否决，附理由 |
-| `legal_score_floors.tsv` | 由门禁标定出来的分数下限，保证该词真的整段成词 |
+| **Term set is frozen** — count and SHA-256 against `legal_baseline.json` | a dictionary change cannot land unreviewed |
+| **Every term is one token** — Accurate and Search, at its own span | a scored term that never wins is decoration |
+| **No base-dictionary regressions** | the domain dictionary must not break what already worked |
+| **Corpus regression** — 16 sentences byte-identical | fixing one term must not damage another |
 
-`legal_baseline.json` 记录词集的数量与哈希。词集任何变化都会让门禁失败，
-必须显式 `--write-baseline` 才放行——这是“词典改动必须被看过一次”的机制。
+A term that splits into whole words (`专利侵权` + `行为`) is reported as *compositional* and does not
+fail: the information is still there. A term that splits into single characters (`使用` + `权`) is a
+hard failure, because that is real information loss.
 
-## 命令
+Current state: 2,479 terms, 0 hard failures, 0 regressions, 16/16 corpus cases.
+
+## Build and verify
 
 ```powershell
-# 构建（需要 THUOCL 与一个 Nexaloid 检出）
-python tools\build_legal_dict.py
+# The seed list is not vendored: point at a THUOCL checkout (see Sources).
+$env:NEXALOID_THUOCL_DIR = "<path>/THUOCL/data"
 
-# 发布门禁：逐词整段命中 + 语料回归 + 词集哈希
-python tools\check_legal_release.py
-
-# 只校验提交的词典与基线一致（CI 用，不需要核心检出）
-python tools\check_legal_release.py --baseline-only
-
-# 标定分数下限（门禁报告硬失败时）
-python tools\check_legal_release.py --write-score-floors data\reviewed\legal_score_floors.tsv
-python tools\build_legal_dict.py
-
-# 校验仓库配置与发行清单
-python tools\validate_repo.py
+python tools/build_legal_dict.py --base-dict <path>/Nexaloid/data/dict/nexaloid.tsv
+python tools/check_legal_release.py --nexaloid-dir <path>/Nexaloid
+python tools/validate_repo.py
 ```
 
-源路径默认读 `NEXALOID_THUOCL_DIR`，否则用 `G:\WordHub\THUOCL\data`；
-基础词典默认取 `../Nexaloid/data/dict/nexaloid.tsv`。
+The build is deterministic: the same inputs produce byte-identical output.
 
-## 门禁判什么
+When the gate reports a hard failure, calibrate the score floor rather than editing the
+dictionary by hand:
 
-1. **词集冻结**：`legal_baseline.json` 的数量与 SHA-256 必须与提交的词典一致。
-2. **整段成词**：每个词在 Accurate 与 Search 模式下都必须作为一个完整 token 出现。
-   拆成多个词（`专利侵权/行为`）算**组合切分**，只报告不失败；拆出单字（`使用/权`）算
-   **硬失败**，必须靠分数下限修好或从词表剔除。
-3. **基础回退为零**：基础词典本来能切对的词，不能被域词典弄坏。
-4. **语料回归**：`data/regression/legal_cases.tsv` 的 16 条法律句子必须逐字一致。
+```powershell
+python tools/check_legal_release.py --write-score-floors data/reviewed/legal_score_floors.tsv
+python tools/build_legal_dict.py --base-dict <path>/Nexaloid/data/dict/nexaloid.tsv
+```
 
-## 目录
+CI checks what it can without the seed list or a core checkout: the committed dictionary must
+still match its reviewed baseline (`--baseline-only`).
+
+## Layout
 
 ```text
-data/reviewed/        人工词表、否决表、分数下限、词集基线
-data/releases/        词典产物（legal.tsv 跟踪，其余为派生物）
-data/regression/      法律句子切分回归
-tools/                构建、门禁、发行包装
-domainkit/            本仓库固定的领域发行/校验工具（来自 NexaloidData/domainkit）
-domain.json           发行配置（词典门禁已接，实体段留给里程碑 2）
-releases/             领域发行包（里程碑 2）
+data/reviewed/      reviewed tables, score floors, term baseline
+data/releases/      dictionary output (legal.tsv tracked, derivatives rebuilt)
+data/regression/    sentence-level segmentation regression
+tools/              build, gate, bundle packaging
+domainkit/          vendored domain release tooling
+domain.json         domain release configuration
+releases/           domain release bundles (not yet published)
+docs/               release process
 ```
 
-## 许可证
+## Sources and licensing
 
-- 种子词表 THUOCL_law：MIT
-- 法规原文：不受著作权法保护
-- 本仓库的复核词表与工具：Apache-2.0
+- Seed word list: [THUOCL](https://github.com/thunlp/THUOCL) `THUOCL_law` — MIT.
+- Statute titles and legal terms: official legal documents are not subject to copyright.
+- Reviewed tables, tooling and this repository: Apache-2.0, see `LICENSE` and `NOTICE.md`.
 
-与金融域的关键差别：**没有“来源许可未知”的输入**，因此词典本身可以公开发布。
+No input with an unclear licence is part of this dictionary, which is why it can be distributed
+as-is.
+
+## Status
+
+The dictionary is the first deliverable. A legal entity model (article numbers, amounts, deadlines,
+parties) and a self-contained domain release bundle are planned; nothing has been released for
+either yet, and this repository does not pretend otherwise.
