@@ -34,7 +34,9 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_THUOCL_ROOT = Path(os.environ.get("NEXALOID_THUOCL_DIR", r"G:\WordHub\THUOCL\data"))
+DEFAULT_THUOCL_ROOT = (
+    Path(os.environ["NEXALOID_THUOCL_DIR"]) if os.environ.get("NEXALOID_THUOCL_DIR") else None
+)
 DEFAULT_BASE_DICT = ROOT.parent / "Nexaloid" / "data" / "dict" / "nexaloid.tsv"
 DEFAULT_CORE_TERMS = ROOT / "data" / "reviewed" / "legal_core_terms.tsv"
 DEFAULT_EXTRA_TERMS = ROOT / "data" / "reviewed" / "legal_extra_terms.tsv"
@@ -82,7 +84,10 @@ PHRASE_PREFIXES = (
     "应当", "必须", "可以", "不得", "严禁", "一切",
 )
 LAW_FIRM_SUFFIX = "律师事务所"
-TITLE_MARKERS = ("论纲", "手册", "常识", "汇编", "诠释", "辞解", "教程", "问答")
+TITLE_MARKERS = (
+    "论纲", "手册", "常识", "汇编", "诠释", "辞解", "教程", "问答", "大全", "全书",
+    "指南", "范本",
+)
 CONJUNCTION_MARKERS = ("与", "及")
 # A seed list records both "产权登记" and "产权登记证". When the shorter form is itself a
 # known term, the longer one is the same word plus a suffix character, and forcing it to
@@ -263,7 +268,12 @@ def load_floors(path: Path) -> dict[str, float]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build the legal domain dictionary.")
-    parser.add_argument("--thuocl-root", type=Path, default=DEFAULT_THUOCL_ROOT)
+    parser.add_argument(
+        "--thuocl-root",
+        type=Path,
+        default=DEFAULT_THUOCL_ROOT,
+        help="THUOCL data directory containing THUOCL_law.txt (or set NEXALOID_THUOCL_DIR)",
+    )
     parser.add_argument("--base-dict", type=Path, default=DEFAULT_BASE_DICT)
     parser.add_argument("--core-terms", type=Path, default=DEFAULT_CORE_TERMS)
     parser.add_argument("--extra-terms", type=Path, default=DEFAULT_EXTRA_TERMS)
@@ -273,22 +283,26 @@ def main() -> int:
     args = parser.parse_args()
 
     assert args.core_terms.is_file(), f"core term table missing: {args.core_terms}"
+    if args.thuocl_root is None:
+        raise SystemExit(
+            "the seed list is not vendored: pass --thuocl-root <THUOCL/data> "
+            "or set NEXALOID_THUOCL_DIR"
+        )
     source = args.thuocl_root / "THUOCL_law.txt"
+    if not source.is_file():
+        raise SystemExit(f"THUOCL_law.txt not found under {args.thuocl_root}")
     thuocl_rows: dict[str, int] = {}
-    if source.is_file():
-        for raw in source.read_text(encoding="utf-8").splitlines():
-            parts = raw.split()
-            if len(parts) < 2:
-                continue
-            word = normalize_word(parts[0])
-            try:
-                frequency = int(parts[1])
-            except ValueError:
-                continue
-            if word and frequency > 0:
-                thuocl_rows[word] = max(frequency, thuocl_rows.get(word, 0))
-    else:
-        print(f"warning: {source} not found; building from reviewed tables only")
+    for raw in source.read_text(encoding="utf-8").splitlines():
+        parts = raw.split()
+        if len(parts) < 2:
+            continue
+        word = normalize_word(parts[0])
+        try:
+            frequency = int(parts[1])
+        except ValueError:
+            continue
+        if word and frequency > 0:
+            thuocl_rows[word] = max(frequency, thuocl_rows.get(word, 0))
 
     base = load_base(args.base_dict)
     core_rows = load_reviewed(args.core_terms, "core term")
