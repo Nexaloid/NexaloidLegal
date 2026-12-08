@@ -4,6 +4,8 @@ Legal-domain vocabulary for [Nexaloid](https://github.com/Nexaloid/Nexaloid): 2,
 terms with runtime scores, the reviewed tables they come from, and the gate that refuses a release
 it cannot verify.
 
+**English** · [中文](README.zh-CN.md)
+
 Nexaloid segments Chinese text with a general-purpose dictionary. Legal text needs more. Terms such
 as `诉讼时效`, `取保候审`, `善意取得` and `不正当竞争` either do not exist in the base dictionary or
 lose the shortest-path decision to a plausible split. This repository keeps those terms, gives them
