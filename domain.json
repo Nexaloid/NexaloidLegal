@@ -5,8 +5,8 @@
   "output_dir": "releases",
   "bmes_dir": "../NexaloidBMES",
   "compat": {
-    "core": ">=1.0.7,<2",
-    "plugin_abi": 2,
+    "core": ">=2.0,<3",
+    "plugin_abi": 4,
     "artifact_format": "nxbmes.v3"
   },
   "dict": {
@@ -32,6 +32,6 @@
     "min_runtime_precision": 0.9,
     "min_runtime_f1": 0.62
   },
-  "licenses": "THUOCL_law: MIT\n\u653f\u5e9c\u516c\u5f00\u6cd5\u5f8b\u6cd5\u89c4\u539f\u6587: \u4e0d\u9002\u7528\u8457\u4f5c\u6743\u6cd5\uff0c\u53ef\u5f15\u7528\n\u672c\u4ed3\u5e93\u81ea\u6709\u590d\u6838\u8bcd\u8868: Apache-2.0\n",
+  "licenses": "THUOCL_law: MIT\n政府公开法律法规原文: 不适用著作权法，可引用\n本仓库自有复核词表: Apache-2.0\n",
   "core_dir": "../Nexaloid"
 }
