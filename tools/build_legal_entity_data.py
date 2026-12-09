@@ -27,8 +27,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "data" / "tasks" / "entity_legal"
-SOURCE_NAME = "CAIL2018 criminal judgments (MNBVC mirror)"
-SOURCE_LICENSE = "internal research only; the corpus is not redistributed"
+SOURCE_NAME = "CAIL2018 criminal judgments (official release, exercise_contest/data_test.json)"
+SOURCE_LICENSE = "public court judgments; CAIL2018 repository is MIT, cite the CAIL2018 papers"
 
 # The generic trainer's schema: dates and amounts are rule territory, not learned entities.
 ENTITY_TYPES = ("PER", "LOC", "ORG", "LAW")

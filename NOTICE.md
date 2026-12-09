@@ -28,3 +28,16 @@ of statute text.
 
 The dictionary is derived from the inputs above and carries their terms. If you redistribute the
 dictionary, keep this notice with it.
+
+## Entity model data
+
+`data/tasks/entity_legal` and the `v2026.12.10` entity artifact derive from the official
+**CAIL2018** release (`exercise_contest/data_test.json`) by THUNLP and the China AI & Law
+Challenge. The CAIL2018 repositories are MIT-licensed; the judgments are public court
+documents from 中国裁判文书网. Cite:
+
+- Xiao et al., *CAIL2018: A Large-Scale Legal Dataset for Judgment Prediction*
+  (arXiv:1807.02478)
+- *Overview of CAIL2018: Legal Judgment Prediction Competition* (arXiv:1810.05851)
+
+The entity labels are rule-derived weak labels, not human annotations.

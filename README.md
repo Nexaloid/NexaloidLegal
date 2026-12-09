@@ -108,7 +108,7 @@ data/regression/    sentence-level segmentation regression
 tools/              build, gate, bundle packaging
 domainkit/          vendored domain release tooling
 domain.json         domain release configuration
-releases/           domain release bundles (not yet published)
+releases/           published domain release bundles (v2026.12.10)
 docs/               release process
 ```
 
@@ -123,13 +123,16 @@ as-is.
 
 ## Status
 
-The dictionary is the shipped deliverable. A legal entity **pilot** now exists end to end:
+The dictionary and the entity bundle `v2026.12.10` are the shipped deliverables.
 `tools/build_legal_entity_data.py` derives weak spans (defendants, places, organisations,
-statute references) from CAIL2018 judgment facts, the generic BMES trainer produces a
-perceptron, and `tools/check_legal_entity_quality.py` gates it. Measured on the frozen
-holdout: decoder P 0.781 / R 0.747 / F1 0.764; runtime through the entity plugin at margin
-35: P 0.753 / R 0.476 / F1 0.584. The bundle builds and loads
-(`python tools/release.py --date <date> --skip-dict-build --plugin ...`), but **nothing is
-released yet**: the labels are rule-derived, not human-reviewed, and the corpus is internal
-research data that is not redistributed. The next step is a reviewed annotation set, not a
-release.
+statute references) from the **official CAIL2018 release** (`exercise_contest/data_test.json`,
+8,000 judgments), the generic BMES trainer produces a perceptron, and
+`tools/check_legal_entity_quality.py` gates it. Measured on the frozen holdout: decoder
+P 0.756 / R 0.719 / F1 0.737; runtime through the entity plugin at margin 35:
+P 0.718 / R 0.454 / F1 0.557.
+
+The earlier internal-corpus pilot scored slightly higher (decoder F1 0.764, runtime 0.584),
+but its corpus could not be redistributed. The official release is MIT-licensed at the
+repository level and its facts come from public court judgments, so it can ship with the
+citation in `NOTICE.md`. The labels are still rule-derived and not human-reviewed: the
+bundle is a weak-label release, and its README says so.

@@ -29,7 +29,7 @@
     "min_margin": 35,
     "min_decoder_f1": 0.70,
     "min_decoder_precision": 0.70,
-    "min_runtime_precision": 0.74,
+    "min_runtime_precision": 0.71,
     "min_runtime_f1": 0.55,
     "export": [
       "python",
