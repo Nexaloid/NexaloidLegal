@@ -12,6 +12,14 @@ releases/*/entity/*.manifest.json
 releases/*/lib/**
 releases/*.zip
 releases/.staging-*
+
+# Legal entity pilot: the training text and weights are internal/derived. The frozen
+# holdout, the provenance manifest and the gazetteer are tracked so the gate is reproducible.
+data/tasks/entity_legal/train.jsonl
+data/tasks/entity_legal/dev.jsonl
+data/tasks/entity_legal/test.jsonl
+data/tasks/entity_legal/entity_legal_perceptron.json
+data/releases/bmes-legal/
 .deps/
 build/
 

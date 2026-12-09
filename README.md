@@ -123,6 +123,13 @@ as-is.
 
 ## Status
 
-The dictionary is the first deliverable. A legal entity model (article numbers, amounts, deadlines,
-parties) and a self-contained domain release bundle are planned; nothing has been released for
-either yet, and this repository does not pretend otherwise.
+The dictionary is the shipped deliverable. A legal entity **pilot** now exists end to end:
+`tools/build_legal_entity_data.py` derives weak spans (defendants, places, organisations,
+statute references) from CAIL2018 judgment facts, the generic BMES trainer produces a
+perceptron, and `tools/check_legal_entity_quality.py` gates it. Measured on the frozen
+holdout: decoder P 0.781 / R 0.747 / F1 0.764; runtime through the entity plugin at margin
+35: P 0.753 / R 0.476 / F1 0.584. The bundle builds and loads
+(`python tools/release.py --date <date> --skip-dict-build --plugin ...`), but **nothing is
+released yet**: the labels are rule-derived, not human-reviewed, and the corpus is internal
+research data that is not redistributed. The next step is a reviewed annotation set, not a
+release.

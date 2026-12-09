@@ -1,0 +1,25 @@
+{
+  "task": "legal entity boundary (weak labels)",
+  "source": "CAIL2018 criminal judgments (MNBVC mirror)",
+  "license": "internal research only; the corpus is not redistributed",
+  "source_sha256": "57f3cc1b6cc90bec29a6f8642a4071e9ca7b5b8ced0d9f55ad0a07ac9260c008",
+  "documents": 3000,
+  "sentences": 13868,
+  "splits": {
+    "train": 11347,
+    "dev": 1382,
+    "test": 1139
+  },
+  "entities": {
+    "LOC": 4866,
+    "ORG": 3673,
+    "PER": 18977
+  },
+  "entity_types": [
+    "PER",
+    "LOC",
+    "ORG",
+    "LAW"
+  ],
+  "labeling": "rule-derived: defendant names, organisation and place suffixes, statute/article references"
+}
